@@ -47,18 +47,18 @@ $color-danger-glow: rgba(244, 63, 94, 0.2);
 $color-primary-glow: rgba(129, 140, 248, 0.2);
 $color-warning-glow: rgba(251, 191, 36, 0.2);
 
-// --- 3. DARK MODE TOKENS (Rich Obsidian Graphite) ---
-$bg-body-dark: #0a0e1a;
-$bg-card-dark: #131b2e;
-$bg-card-hover-dark: #19233c;
-$bg-surface-glass-dark: rgba(19, 27, 46, 0.95);
-$bg-surface-input-dark: #0e1424;
-$border-glass-dark: rgba(255, 255, 255, 0.16);
-$border-glass-hover-dark: rgba(129, 140, 248, 0.6);
+// --- 3. DARK MODE TOKENS (High-Contrast Obsidian Slate) ---
+$bg-body-dark: #0b0f19;
+$bg-card-dark: #141c2e;
+$bg-card-hover-dark: #1b253d;
+$bg-surface-glass-dark: rgba(20, 28, 46, 0.95);
+$bg-surface-input-dark: #0d1322;
+$border-glass-dark: rgba(255, 255, 255, 0.14);
+$border-glass-hover-dark: rgba(129, 140, 248, 0.65);
 $text-primary-dark: #ffffff;
-$text-secondary-dark: #f1f5f9;
-$text-muted-dark: #cbd5e1;
-$text-dim-dark: #94a3b8;
+$text-secondary-dark: #e2e8f0;
+$text-muted-dark: #94a3b8;
+$text-dim-dark: #cbd5e1;
 
 // --- 4. LIGHT MODE TOKENS (Pure Studio White) ---
 $bg-body-light: #f1f5f9;
@@ -75,16 +75,16 @@ $text-dim-light: #94a3b8;
 
 // Fallback SCSS variables (Dark default)
 $bg-body: $bg-body-dark;
-$bg-header: rgba(19, 27, 46, 0.95);
+$bg-header: rgba(20, 28, 46, 0.95);
 $bg-surface-dark: $bg-card-dark;
 $bg-surface-glass: $bg-surface-glass-dark;
-$bg-surface-medium: #19233c;
-$bg-surface-subtle: #131b2e;
+$bg-surface-medium: #1b253d;
+$bg-surface-subtle: #141c2e;
 $bg-surface-input: $bg-surface-input-dark;
 $border-glass: $border-glass-dark;
 $border-glass-hover: $border-glass-hover-dark;
-$border-medium: rgba(255, 255, 255, 0.2);
-$border-subtle: rgba(255, 255, 255, 0.10);
+$border-medium: rgba(255, 255, 255, 0.22);
+$border-subtle: rgba(255, 255, 255, 0.09);
 $text-primary: $text-primary-dark;
 $text-secondary: $text-secondary-dark;
 $text-muted: $text-muted-dark;
@@ -152,17 +152,17 @@ $cat-old-school-border: rgba(245, 158, 11, 0.35);
 
 // --- 7. DYNAMIC THEME CSS CUSTOM PROPERTIES ---
 :root, [data-theme="dark"] {
-  --bg-body: #0a0e1a;
-  --bg-card: #131b2e;
-  --bg-card-hover: #19233c;
-  --bg-surface-glass: rgba(19, 27, 46, 0.95);
-  --bg-surface-input: #0e1424;
-  --border-glass: rgba(255, 255, 255, 0.16);
-  --border-glass-hover: rgba(129, 140, 248, 0.6);
-  --border-subtle: rgba(255, 255, 255, 0.10);
+  --bg-body: #0b0f19;
+  --bg-card: #141c2e;
+  --bg-card-hover: #1b253d;
+  --bg-surface-glass: rgba(20, 28, 46, 0.95);
+  --bg-surface-input: #0d1322;
+  --border-glass: rgba(255, 255, 255, 0.20);
+  --border-glass-hover: rgba(129, 140, 248, 0.75);
+  --border-subtle: rgba(255, 255, 255, 0.12);
 
   --text-primary: #ffffff;
-  --text-secondary: #f1f5f9;
+  --text-secondary: #f8fafc;
   --text-muted: #cbd5e1;
   --text-dim: #94a3b8;
   --text-contrast: #ffffff;
@@ -176,21 +176,21 @@ $cat-old-school-border: rgba(245, 158, 11, 0.35);
   --color-warning: #fbbf24;
   --color-info: #38bdf8;
 
-  --cat-badge-bg: rgba(255, 255, 255, 0.08);
-  --cat-badge-border: rgba(255, 255, 255, 0.16);
-  --cat-badge-color: #f1f5f9;
+  --cat-badge-bg: rgba(255, 255, 255, 0.10);
+  --cat-badge-border: rgba(255, 255, 255, 0.20);
+  --cat-badge-color: #f8fafc;
 
-  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-  --card-shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(129, 140, 248, 0.5);
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+  --card-shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(129, 140, 248, 0.5);
 
   --chart-primary: #818cf8;
   --chart-cyan: #38bdf8;
   --chart-success: #10b981;
   --chart-pink: #f472b6;
-  --chart-axis-text: #cbd5e1;
+  --chart-axis-text: #e2e8f0;
   --chart-axis-text-dim: #94a3b8;
-  --chart-grid: rgba(255, 255, 255, 0.08);
-  --chart-grid-border: rgba(255, 255, 255, 0.15);
+  --chart-grid: rgba(255, 255, 255, 0.10);
+  --chart-grid-border: rgba(255, 255, 255, 0.20);
 
   --set-icon-filter: brightness(0) invert(1);
 }

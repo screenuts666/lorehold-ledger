@@ -15,14 +15,15 @@
   --color-danger: #{$color-danger};
   --color-info: #{$color-info};
 
-  --bg-body: var(--bg-body, #090d16);
-  --bg-card: var(--bg-card, #0f1523);
-  --bg-surface-glass: var(--bg-surface-glass, rgba(15, 21, 35, 0.85));
-  --bg-surface-medium: var(--bg-card, #0f1523);
+  --bg-body: var(--bg-body, #0b0f19);
+  --bg-card: var(--bg-card, #141c2e);
+  --bg-surface-glass: var(--bg-surface-glass, rgba(20, 28, 46, 0.95));
+  --bg-surface-medium: var(--bg-card, #141c2e);
 
-  --text-primary: var(--text-primary, #f8fafc);
-  --text-secondary: var(--text-secondary, #94a3b8);
-  --text-muted: var(--text-muted, #64748b);
+  --text-primary: var(--text-primary, #ffffff);
+  --text-secondary: var(--text-secondary, #e2e8f0);
+  --text-muted: var(--text-muted, #94a3b8);
+  --text-dim: var(--text-dim, #cbd5e1);
 
-  --border-glass: var(--border-glass, rgba(255, 255, 255, 0.08));
+  --border-glass: var(--border-glass, rgba(255, 255, 255, 0.14));
 }

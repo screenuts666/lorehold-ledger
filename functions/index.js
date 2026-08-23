@@ -8,7 +8,7 @@ const { GoogleGenerativeAI } = require("@google/generative-ai");
 
 // Inizializza Firebase Admin SDK
 admin.initializeApp();
-const db = getFirestore("default");
+const db = getFirestore();
 
 // Configurazione cache espansioni globale per ottimizzare le chiamate
 const MAX_RETRIES = 3;

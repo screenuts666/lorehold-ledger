@@ -99,6 +99,17 @@
           <span class="d-inline d-sm-none fw-bold">Bot</span>
         </a>
 
+        <!-- MANUAL SYNC / RELOAD BUTTON -->
+        <button
+          (click)="manualReload()"
+          title="Ricarica e Sincronizza Catalogo"
+          class="sync-btn d-flex align-items-center gap-1"
+          [disabled]="loading()"
+        >
+          <ion-icon name="refresh" [class.spinning]="loading()"></ion-icon>
+          <span class="d-none d-sm-inline fw-bold">Sincronizza</span>
+        </button>
+
         <!-- CLOUD AI SCAN BUTTON -->
         <button
           (click)="triggerAiAgent()"
@@ -481,6 +492,7 @@
       [viewMode]="viewMode()"
       [gridColumns]="gridColumns()"
       (removeProduct)="removeProduct($event)"
+      (refresh)="manualReload()"
     ></app-secret-lair-section>
   }
 

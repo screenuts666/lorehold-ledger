@@ -42,6 +42,18 @@ ion-content {
   --color: var(--text-primary) !important;
 }
 
+ion-header {
+  --background: var(--bg-surface-glass) !important;
+  --color: var(--text-primary) !important;
+}
+
+ion-toolbar {
+  --background: var(--bg-surface-glass) !important;
+  --color: var(--text-primary) !important;
+  --border-color: var(--border-glass) !important;
+  color: var(--text-primary) !important;
+}
+
 /* Glass & Card custom classes */
 .glass-card {
   background: var(--bg-card) !important;
@@ -76,8 +88,9 @@ ion-content {
 }
 
 .gradient-title {
-  color: var(--text-primary);
-  font-weight: 800;
+  color: var(--text-primary) !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+  font-weight: 800 !important;
   letter-spacing: -0.3px;
 }
 
@@ -364,7 +377,7 @@ ion-content {
 }
 
 /* Global Select & Option Dropdown */
-select {
+select, .form-select {
   background-color: var(--bg-surface-input) !important;
   color: var(--text-primary) !important;
   border: 1px solid var(--border-glass) !important;
@@ -376,5 +389,63 @@ select {
   option {
     background-color: var(--bg-card) !important;
     color: var(--text-primary) !important;
+  }
+}
+
+/* Universal High-Contrast Utilities & Overrides */
+.text-muted {
+  color: var(--text-muted) !important;
+}
+
+.text-secondary {
+  color: var(--text-secondary) !important;
+}
+
+.text-dim {
+  color: var(--text-dim) !important;
+}
+
+.text-light {
+  color: var(--text-secondary) !important;
+}
+
+/* High Contrast Input Controls & Placeholders */
+.form-control {
+  background-color: var(--bg-surface-input) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-glass) !important;
+
+  &:focus {
+    background-color: var(--bg-surface-input) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--color-primary) !important;
+    box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.25) !important;
+  }
+}
+
+input::placeholder,
+textarea::placeholder,
+.form-control::placeholder,
+.search-input::placeholder,
+.buying-native-input::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 0.95 !important;
+  font-weight: 500;
+}
+
+ion-input {
+  --placeholder-color: var(--text-muted) !important;
+  --placeholder-opacity: 0.95 !important;
+  --color: var(--text-primary) !important;
+}
+
+.form-check-input {
+  background-color: var(--bg-surface-input) !important;
+  border-color: var(--border-glass) !important;
+  cursor: pointer;
+
+  &:checked {
+    background-color: var(--color-primary) !important;
+    border-color: var(--color-primary) !important;
   }
 }

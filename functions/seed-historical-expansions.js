@@ -7,7 +7,7 @@ const serviceAccount = require(path.join(__dirname, "service-account.json"));
 if (admin.apps.length === 0) {
   admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
 }
-const db = getFirestore("default");
+const db = getFirestore();
 
 const API_TOKEN = process.env.CARDTRADER_API_TOKEN;
 

@@ -9,7 +9,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(15, 23, 42, 0.75);
+  background: rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   z-index: 10001;
@@ -17,23 +17,24 @@
 
 .modal-dialog-card {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   border-radius: 16px;
-  background: rgba(30, 41, 59, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--card-shadow-hover);
   overflow: hidden;
 }
 
 .modal-header-flex {
   .modal-title-group {
     ion-icon {
-      color: $color-pink;
+      color: var(--color-primary);
     }
 
     .modal-title {
-      font-size: 1.1rem;
-      color: $text-primary;
+      font-size: 1.15rem;
+      color: var(--text-primary);
+      font-weight: 800;
     }
   }
 
@@ -46,8 +47,9 @@
 }
 
 .modal-preview-box {
-  background: rgba(15, 23, 42, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--bg-surface-input);
+  border: 1px solid var(--border-glass);
+  border-radius: 10px;
 
   .preview-image {
     width: 50px;
@@ -58,12 +60,14 @@
   .preview-info {
     .product-name {
       font-size: 0.95rem;
-      color: $text-primary;
+      color: var(--text-primary);
+      font-weight: 700;
     }
 
     .product-id {
-      font-size: 0.72rem;
-      color: $text-dim;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 600;
     }
   }
 }
@@ -71,13 +75,15 @@
 .modal-fields-container {
   .field-item {
     .field-label {
-      font-size: 0.72rem;
-      color: $text-muted;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 700;
       letter-spacing: 0.5px;
     }
 
     .modal-segment {
-      background: rgba(15, 23, 42, 0.4);
+      background: var(--bg-surface-input);
+      border: 1px solid var(--border-glass);
       border-radius: 8px;
 
       ion-segment-button {
@@ -88,16 +94,18 @@
 
       .segment-text {
         font-size: 0.75rem;
-        color: $text-primary;
+        color: var(--text-primary);
+        font-weight: 600;
       }
     }
 
     .modal-select {
-      background: rgba(15, 23, 42, 0.4);
-      border: 1px solid $border-glass;
+      background: var(--bg-surface-input);
+      border: 1px solid var(--border-glass);
       border-radius: 8px;
-      color: $text-primary;
-      font-size: 0.85rem;
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 600;
       --padding-start: 12px;
       --padding-end: 12px;
       height: 38px;

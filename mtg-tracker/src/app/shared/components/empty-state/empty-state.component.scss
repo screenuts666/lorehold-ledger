@@ -7,18 +7,20 @@
   background: var(--bg-card);
   border: 1px dashed var(--border-glass);
   border-radius: 16px;
-  margin: 16px 0;
+  margin: 20px 0;
   box-shadow: var(--card-shadow);
 
   .empty-state-title {
     color: var(--text-primary);
-    font-weight: 700;
+    font-weight: 800;
+    font-size: 1.15rem;
   }
 
   .empty-state-desc {
     color: var(--text-secondary);
-    font-size: 0.85rem;
-    max-width: 460px;
-    line-height: 1.4;
+    font-size: 0.9rem;
+    max-width: 520px;
+    line-height: 1.5;
+    font-weight: 500;
   }
 }

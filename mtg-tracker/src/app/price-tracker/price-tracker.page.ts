@@ -22,7 +22,7 @@ import { SearchSectionComponent } from './components/search-section/search-secti
 import { ExpansionsHubComponent } from './components/expansions-hub/expansions-hub.component';
 import { SecretLairSectionComponent } from './components/secret-lair-section/secret-lair-section.component';
 import { FilterModalComponent, OldSchoolBannerComponent } from '../shared';
-import { Firestore, collection, collectionData, doc, setDoc, deleteDoc } from '@angular/fire/firestore';
+import { Firestore, collection, collectionData, doc, setDoc, deleteDoc, getDocs } from '@angular/fire/firestore';
 import { MtgCategoryService } from './services/mtg-category.service';
 import { StorageFilterService } from './services/storage-filter.service';
 import { LanguageService } from './services/language.service';
@@ -639,23 +639,43 @@ export class PriceTrackerPage implements OnInit {
     });
   }
 
-  updatePrices() {
+  async manualReload() {
     this.loading.set(true);
-    let listToUpdate: MtgProduct[] = [];
-    
-    if (this.activeSection() === 'expansion-detail') {
-      listToUpdate = this.productsForExpansionDetail();
-    } else {
-      listToUpdate = this.allSealedProducts();
-    }
+    try {
+      const productsCollection = collection(this.firestore, 'products');
+      const snap = await getDocs(productsCollection);
+      const list: MtgProduct[] = [];
+      snap.forEach(docSnap => {
+        list.push(docSnap.data() as MtgProduct);
+      });
+      this.products.set(list);
+      this.deduplicatePriceHistory();
+      this.purgeFoundations();
 
-    const updates = listToUpdate.map((product) => {
-      return this.updateSingleProductPrice(product, true);
-    });
+      const exps = Array.from(new Set(this.products().filter(p => p.expansion).map(p => p.expansion!))).sort();
+      const typs = Array.from(new Set(this.products().map(p => this.detectMtgType(p.nome).nameType))).sort();
+      this._cachedExpansions.set(exps);
+      this._cachedTypes.set(typs);
 
-    Promise.all(updates).then(() => {
+      const toast = await this.toastController.create({
+        message: `🔄 Sincronizzazione completata! Caricati ${list.length} prodotti in tempo reale.`,
+        duration: 3500,
+        color: 'success',
+        position: 'top'
+      });
+      await toast.present();
+    } catch (err) {
+      console.error('Error reloading products:', err);
+      const toast = await this.toastController.create({
+        message: '⚠️ Errore durante la sincronizzazione da Firestore.',
+        duration: 3500,
+        color: 'danger',
+        position: 'top'
+      });
+      await toast.present();
+    } finally {
       this.loading.set(false);
-    });
+    }
   }
 
   triggerAiAgent() {

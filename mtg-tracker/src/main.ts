@@ -14,7 +14,7 @@ import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
 import { provideHttpClient } from '@angular/common/http';
 import { initializeApp, provideFirebaseApp, getApp } from '@angular/fire/app';
-import { initializeFirestore, provideFirestore } from '@angular/fire/firestore';
+import { getFirestore, provideFirestore } from '@angular/fire/firestore';
 import { environment } from './environments/environment';
 
 bootstrapApplication(AppComponent, {
@@ -24,7 +24,7 @@ bootstrapApplication(AppComponent, {
     provideRouter(routes, withPreloading(PreloadAllModules)),
     provideHttpClient(),
     provideFirebaseApp(() => initializeApp(environment.firebaseConfig)),
-    provideFirestore(() => initializeFirestore(getApp(), {}, 'default')),
+    provideFirestore(() => getFirestore()),
   ],
 });
 
