@@ -135,243 +135,253 @@
       </div>
     </div>
   </ion-toolbar>
-
-  <!-- ELEGANT 2-ROW GLOBAL FILTER TOOLBAR WITH MOBILE ACCORDION -->
-  @if (activeSection() === 'all-sealed' || activeSection() === 'bargains' || activeSection() === 'expansion-detail') {
-    <!-- MOBILE ACCORDION TOGGLE BUTTON (VISIBLE ON MOBILE ONLY) -->
-    <div class="d-flex d-lg-none mobile-filter-accordion-toggle" (click)="toggleMobileFilters()">
-      <div class="d-flex align-items-center gap-2 accordion-left">
-        <ion-icon name="funnel-outline"></ion-icon>
-        <span class="fw-bold">{{ t().FILTER_DRAWER_TITLE }}</span>
-        @if (activeFilterCount() > 0) {
-          <span class="badge rounded-pill active-filter-badge">{{ activeFilterCount() }} {{ t().ACTIVE_FILTERS }}</span>
-        }
-      </div>
-      <div class="d-flex align-items-center gap-1 accordion-right">
-        <span class="toggle-state-text">{{ showMobileFilters() ? t().HIDE : t().SHOW }}</span>
-        <ion-icon [name]="showMobileFilters() ? 'chevron-up-outline' : 'chevron-down-outline'"></ion-icon>
-      </div>
-    </div>
-
-    <!-- FILTER CONTAINER (COLLAPSIBLE ON MOBILE) -->
-    <div class="filter-bar-container" [class.show-mobile-filters]="showMobileFilters()">
-      <!-- ROW 1: SEARCH & MAIN DROPDOWNS & MIN/MAX PRICE -->
-      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 w-100 filter-row-1">
-        <div class="d-flex align-items-center flex-wrap flex-grow-1 gap-2 filter-controls-group">
-          <!-- SEARCH FIELD -->
-          <div class="search-field-wrap flex-grow-1">
-            <input
-              type="text"
-              [value]="searchSealedQuery()"
-              (input)="onSearchSealedInput($event)"
-              [placeholder]="t().SEARCH_SEALED"
-              class="form-control form-control-sm search-input"
-            />
-          </div>
-
-          <!-- MIN / MAX PRICE FILTERS -->
-          <div class="d-flex align-items-center gap-2 price-filter-group">
-            <span class="price-label fw-bold">{{ t().PRICE_LABEL }}</span>
-            <input
-              type="number"
-              [value]="minPriceFilter() ?? ''"
-              (input)="onMinPriceInput($event)"
-              [placeholder]="t().MIN_PRICE"
-              class="form-control form-control-sm price-input"
-            />
-            <span class="price-separator">-</span>
-            <input
-              type="number"
-              [value]="maxPriceFilter() ?? ''"
-              (input)="onMaxPriceInput($event)"
-              [placeholder]="t().MAX_PRICE"
-              class="form-control form-control-sm price-input"
-            />
-          </div>
-
-          <!-- EXPANSION SELECTOR -->
-          @if (activeSection() !== 'expansion-detail') {
-            <select
-              [value]="selectedExpansionFilter()"
-              (change)="onExpansionFilterChange($event)"
-              class="form-select form-select-sm filter-select expansion-select"
-            >
-              <option value="all">{{ t().ALL_EXPANSIONS }}</option>
-              @for (exp of uniqueExpansions(); track exp) {
-                <option [value]="exp">{{ exp }}</option>
-              }
-            </select>
-          }
-
-          <!-- TYPE SELECTOR -->
-          <select
-            [value]="selectedTypeFilter()"
-            (change)="onTypeFilterChange($event)"
-            class="form-select form-select-sm filter-select"
-          >
-            <option value="all">{{ t().ALL_TYPES }}</option>
-            @for (type of uniqueTypes(); track type) {
-              <option [value]="type">{{ type }}</option>
-            }
-          </select>
-
-          <!-- VERDICT FILTER SELECTOR -->
-          <select
-            [value]="selectedVerdictFilter()"
-            (change)="onVerdictFilterChange($event)"
-            class="form-select form-select-sm filter-select"
-          >
-            <option value="all">{{ t().ALL_VERDICTS }}</option>
-            <option value="COMPRA">{{ t().VERDICT_BUY }}</option>
-            <option value="ASPETTA">{{ t().VERDICT_WAIT }}</option>
-            <option value="SOVRAPPREZZO">{{ t().VERDICT_OVERPRICED }}</option>
-          </select>
-        </div>
-
-        <!-- SORT SELECTOR -->
-        <div class="sort-select-wrap flex-shrink-0">
-          <select
-            [value]="sortMode()"
-            (change)="onOrdinamentoSelect($event)"
-            class="form-select form-select-sm sort-select"
-          >
-            <option value="recent">{{ t().SORT_RECENT }}</option>
-            <option value="price-ascending">{{ t().SORT_PRICE_ASC }}</option>
-            <option value="price-descending">{{ t().SORT_PRICE_DESC }}</option>
-            <option value="variation-best">{{ t().SORT_VAR_BEST }}</option>
-            <option value="variation-worst">{{ t().SORT_VAR_WORST }}</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- ROW 2: TOGGLES & SMART THRESHOLDS PANEL -->
-      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 w-100 filter-row-2">
-        <!-- TOGGLE ALL CATEGORIES PILLS BAR -->
-        <div class="d-flex align-items-center flex-wrap gap-2 category-visibility-bar">
-          <span class="bar-title fw-bold">{{ t().VISIBILITY_TITLE }}</span>
-
-          <!-- ENABLE ALL / DISABLE ALL BUTTONS -->
-          <button (click)="enableAllCategories()" title="Abilita tutte le tipologie" class="btn btn-sm pill-action-btn btn-all">
-            {{ t().BTN_ALL }}
-          </button>
-          <button (click)="disableAllCategories()" title="Disabilita tutte le tipologie" class="btn btn-sm pill-action-btn btn-none">
-            {{ t().BTN_NONE }}
-          </button>
-
-          <label class="category-checkbox-item collector">
-            <input type="checkbox" class="form-check-input mt-0" [checked]="includeCollectorBoxes()" (change)="onCategoryCheckboxChange('collector', $event)" />
-            <span>{{ t().CAT_COLLECTOR }}</span>
-          </label>
-
-          <label class="category-checkbox-item play-box">
-            <input type="checkbox" class="form-check-input mt-0" [checked]="includePlayBoxes()" (change)="onCategoryCheckboxChange('play', $event)" />
-            <span>{{ t().CAT_PLAY }}</span>
-          </label>
-
-          <label class="category-checkbox-item prerelease">
-            <input type="checkbox" class="form-check-input mt-0" [checked]="includePrereleasePacks()" (change)="onCategoryCheckboxChange('prerelease', $event)" />
-            <span>{{ t().CAT_PRERELEASE }}</span>
-          </label>
-
-          <label class="category-checkbox-item bundle">
-            <input type="checkbox" class="form-check-input mt-0" [checked]="includeBundles()" (change)="onCategoryCheckboxChange('bundle', $event)" />
-            <span>{{ t().CAT_BUNDLE }}</span>
-          </label>
-
-          <label class="category-checkbox-item draft-night">
-            <input type="checkbox" class="form-check-input mt-0" [checked]="includeDraftNight()" (change)="onCategoryCheckboxChange('draft', $event)" />
-            <span>{{ t().CAT_DRAFT }}</span>
-          </label>
-
-          <span class="bar-divider">|</span>
-
-          <label class="category-checkbox-item neutral-category">
-            <input type="checkbox" class="form-check-input mt-0" [checked]="includeSceneBoxes()" (change)="onCategoryCheckboxChange('scene', $event)" />
-            <span>{{ t().CAT_SCENE }}</span>
-          </label>
-
-          <label class="category-checkbox-item neutral-category">
-            <input type="checkbox" class="form-check-input mt-0" [checked]="includeCommanderDecks()" (change)="onCategoryCheckboxChange('commander', $event)" />
-            <span>{{ t().CAT_COMMANDER }}</span>
-          </label>
-
-          <label class="category-checkbox-item neutral-category">
-            <input type="checkbox" class="form-check-input mt-0" [checked]="includeStarterDecks()" (change)="onCategoryCheckboxChange('starter', $event)" />
-            <span>{{ t().CAT_STARTER }}</span>
-          </label>
-
-          <label class="category-checkbox-item neutral-category">
-            <input type="checkbox" class="form-check-input mt-0" [checked]="includeOther()" (change)="onCategoryCheckboxChange('other', $event)" />
-            <span>{{ t().CAT_OTHER }}</span>
-          </label>
-
-          <span class="bar-divider">|</span>
-
-          <!-- HIDE N/A PRICES TOGGLE -->
-          <label class="category-checkbox-item hide-na-badge" title="Nascondi prodotti senza prezzo o non disponibili (N/A)">
-            <input type="checkbox" class="form-check-input mt-0" [checked]="hideNAPrices()" (change)="onHideNAChange($event)" />
-            <span>{{ t().HIDE_NA }}</span>
-          </label>
-
-          <span class="bar-divider">|</span>
-
-          <!-- SOLO OLD SCHOOL FILTER TOGGLE -->
-          <label class="category-checkbox-item old-school-toggle" title="Mostra solo prodotti ed espansioni Old School">
-            <input type="checkbox" class="form-check-input mt-0" [checked]="onlyOldSchool()" (change)="onOnlyOldSchoolChange($event)" />
-            <span>{{ t().ONLY_OLD_SCHOOL }}</span>
-          </label>
-        </div>
-
-        <!-- CATEGORY SMART THRESHOLDS CONTROL PANEL -->
-        <div class="d-flex align-items-center flex-wrap gap-2 smart-thresholds-panel">
-          <span class="thresholds-title fw-bolder">
-            {{ t().BARGAIN_THRESHOLDS }}
-          </span>
-          
-          <div class="d-flex align-items-center gap-1 threshold-field-group" title="Soglia Prerelease Pack">
-            <span class="threshold-name prerelease">Prerelease:</span>
-            <input
-              type="number"
-              [value]="categoryThresholds()['prerelease']"
-              (input)="onCategoryThresholdChange('prerelease', $event)"
-              class="form-control form-control-sm threshold-input-control prerelease"
-            />
-            <span class="threshold-unit prerelease">€</span>
-          </div>
-
-          <div class="d-flex align-items-center gap-1 threshold-field-group" title="Soglia Play/Draft Box">
-            <span class="threshold-name play-box">Play Box:</span>
-            <input
-              type="number"
-              [value]="categoryThresholds()['play-box']"
-              (input)="onCategoryThresholdChange('play-box', $event)"
-              class="form-control form-control-sm threshold-input-control play-box"
-            />
-            <span class="threshold-unit play-box">€</span>
-          </div>
-
-          <div class="d-flex align-items-center gap-1 threshold-field-group" title="Soglia Collector Box">
-            <span class="threshold-name collector">Collector:</span>
-            <input
-              type="number"
-              [value]="categoryThresholds()['collector-box']"
-              (input)="onCategoryThresholdChange('collector-box', $event)"
-              class="form-control form-control-sm threshold-input-control collector"
-            />
-            <span class="threshold-unit collector">€</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  }
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content>
   <!-- GLOBAL SPINNER LOADER -->
   @if (loading()) {
     <div class="d-flex flex-column align-items-center justify-content-center global-loading-container">
       <ion-icon name="sparkles-outline" class="loading-sparkle-icon"></ion-icon>
       <h3 class="loading-title">Caricamento in corso...</h3>
+    </div>
+  }
+
+  <!-- ELEGANT 2-ROW GLOBAL FILTER TOOLBAR WITH MOBILE ACCORDION -->
+  @if ((activeSection() === 'all-sealed' || activeSection() === 'bargains' || activeSection() === 'expansion-detail') && !loading()) {
+    <div class="container-fluid px-2 px-md-3 pt-3 filter-toolbar-section">
+      <!-- MOBILE ACCORDION TOGGLE BUTTON (VISIBLE ON MOBILE ONLY) -->
+      <div class="d-flex d-lg-none mobile-filter-accordion-toggle" (click)="toggleMobileFilters()">
+        <div class="d-flex align-items-center gap-2 accordion-left">
+          <ion-icon name="funnel-outline"></ion-icon>
+          <span class="fw-bold">{{ t().FILTER_DRAWER_TITLE }}</span>
+          @if (activeFilterCount() > 0) {
+            <span class="badge rounded-pill active-filter-badge">{{ activeFilterCount() }} {{ t().ACTIVE_FILTERS }}</span>
+          }
+        </div>
+        <div class="d-flex align-items-center gap-1 accordion-right">
+          <span class="toggle-state-text">{{ showMobileFilters() ? t().HIDE : t().SHOW }}</span>
+          <ion-icon [name]="showMobileFilters() ? 'chevron-up-outline' : 'chevron-down-outline'"></ion-icon>
+        </div>
+      </div>
+
+      <!-- FILTER CONTAINER (COLLAPSIBLE ON MOBILE) -->
+      <div class="filter-bar-container" [class.show-mobile-filters]="showMobileFilters()">
+        <!-- ROW 1: SEARCH & MAIN DROPDOWNS & MIN/MAX PRICE -->
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 w-100 filter-row-1">
+          <div class="d-flex align-items-center flex-wrap flex-grow-1 gap-2 filter-controls-group">
+            <!-- SEARCH FIELD -->
+            <div class="search-field-wrap flex-grow-1">
+              <input
+                type="text"
+                [value]="searchSealedQuery()"
+                (input)="onSearchSealedInput($event)"
+                [placeholder]="t().SEARCH_SEALED"
+                class="form-control form-control-sm search-input"
+              />
+            </div>
+
+            <!-- MIN / MAX PRICE FILTERS -->
+            <div class="d-flex align-items-center gap-2 price-filter-group">
+              <span class="price-label fw-bold">{{ t().PRICE_LABEL }}</span>
+              <input
+                type="number"
+                [value]="minPriceFilter() ?? ''"
+                (input)="onMinPriceInput($event)"
+                [placeholder]="t().MIN_PRICE"
+                class="form-control form-control-sm price-input"
+              />
+              <span class="price-separator">-</span>
+              <input
+                type="number"
+                [value]="maxPriceFilter() ?? ''"
+                (input)="onMaxPriceInput($event)"
+                [placeholder]="t().MAX_PRICE"
+                class="form-control form-control-sm price-input"
+              />
+            </div>
+
+            <!-- EXPANSION SELECTOR -->
+            @if (activeSection() !== 'expansion-detail') {
+              <select
+                [value]="selectedExpansionFilter()"
+                (change)="onExpansionFilterChange($event)"
+                class="form-select form-select-sm filter-select expansion-select"
+              >
+                <option value="all">{{ t().ALL_EXPANSIONS }}</option>
+                @for (exp of uniqueExpansions(); track exp) {
+                  <option [value]="exp">{{ exp }}</option>
+                }
+              </select>
+            }
+
+            <!-- TYPE SELECTOR -->
+            <select
+              [value]="selectedTypeFilter()"
+              (change)="onTypeFilterChange($event)"
+              class="form-select form-select-sm filter-select"
+            >
+              <option value="all">{{ t().ALL_TYPES }}</option>
+              @for (type of uniqueTypes(); track type) {
+                <option [value]="type">{{ type }}</option>
+              }
+            </select>
+
+            <!-- VERDICT FILTER SELECTOR -->
+            <select
+              [value]="selectedVerdictFilter()"
+              (change)="onVerdictFilterChange($event)"
+              class="form-select form-select-sm filter-select"
+            >
+              <option value="all">{{ t().ALL_VERDICTS }}</option>
+              <option value="COMPRA">{{ t().VERDICT_BUY }}</option>
+              <option value="ASPETTA">{{ t().VERDICT_WAIT }}</option>
+              <option value="SOVRAPPREZZO">{{ t().VERDICT_OVERPRICED }}</option>
+            </select>
+          </div>
+
+          <!-- SORT SELECTOR -->
+          <div class="sort-select-wrap flex-shrink-0">
+            <select
+              [value]="sortMode()"
+              (change)="onOrdinamentoSelect($event)"
+              class="form-select form-select-sm sort-select"
+            >
+              <option value="recent">{{ t().SORT_RECENT }}</option>
+              <option value="price-ascending">{{ t().SORT_PRICE_ASC }}</option>
+              <option value="price-descending">{{ t().SORT_PRICE_DESC }}</option>
+              <option value="variation-best">{{ t().SORT_VAR_BEST }}</option>
+              <option value="variation-worst">{{ t().SORT_VAR_WORST }}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ROW 2: TOGGLES & SMART THRESHOLDS PANEL -->
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 w-100 filter-row-2">
+          <!-- TOGGLE ALL CATEGORIES PILLS BAR -->
+          <div class="d-flex align-items-center flex-wrap gap-2 category-visibility-bar">
+            <span class="bar-title fw-bold">{{ t().VISIBILITY_TITLE }}</span>
+
+            <!-- ENABLE ALL / DISABLE ALL BUTTONS -->
+            <button (click)="enableAllCategories()" title="Abilita tutte le tipologie" class="btn btn-sm pill-action-btn btn-all">
+              {{ t().BTN_ALL }}
+            </button>
+            <button (click)="disableAllCategories()" title="Disabilita tutte le tipologie" class="btn btn-sm pill-action-btn btn-none">
+              {{ t().BTN_NONE }}
+            </button>
+
+            <label class="category-checkbox-item collector">
+              <input type="checkbox" class="form-check-input mt-0" [checked]="includeCollectorBoxes()" (change)="onCategoryCheckboxChange('collector', $event)" />
+              <span>{{ t().CAT_COLLECTOR }}</span>
+            </label>
+
+            <label class="category-checkbox-item play-box">
+              <input type="checkbox" class="form-check-input mt-0" [checked]="includePlayBoxes()" (change)="onCategoryCheckboxChange('play', $event)" />
+              <span>{{ t().CAT_PLAY }}</span>
+            </label>
+
+            <label class="category-checkbox-item prerelease">
+              <input type="checkbox" class="form-check-input mt-0" [checked]="includePrereleasePacks()" (change)="onCategoryCheckboxChange('prerelease', $event)" />
+              <span>{{ t().CAT_PRERELEASE }}</span>
+            </label>
+
+            <label class="category-checkbox-item bundle">
+              <input type="checkbox" class="form-check-input mt-0" [checked]="includeBundles()" (change)="onCategoryCheckboxChange('bundle', $event)" />
+              <span>{{ t().CAT_BUNDLE }}</span>
+            </label>
+
+            <label class="category-checkbox-item draft-night">
+              <input type="checkbox" class="form-check-input mt-0" [checked]="includeDraftNight()" (change)="onCategoryCheckboxChange('draft', $event)" />
+              <span>{{ t().CAT_DRAFT }}</span>
+            </label>
+
+            <span class="bar-divider">|</span>
+
+            <label class="category-checkbox-item neutral-category">
+              <input type="checkbox" class="form-check-input mt-0" [checked]="includeSceneBoxes()" (change)="onCategoryCheckboxChange('scene', $event)" />
+              <span>{{ t().CAT_SCENE }}</span>
+            </label>
+
+            <label class="category-checkbox-item neutral-category">
+              <input type="checkbox" class="form-check-input mt-0" [checked]="includeCommanderDecks()" (change)="onCategoryCheckboxChange('commander', $event)" />
+              <span>{{ t().CAT_COMMANDER }}</span>
+            </label>
+
+            <label class="category-checkbox-item neutral-category">
+              <input type="checkbox" class="form-check-input mt-0" [checked]="includeStarterDecks()" (change)="onCategoryCheckboxChange('starter', $event)" />
+              <span>{{ t().CAT_STARTER }}</span>
+            </label>
+
+            <label class="category-checkbox-item neutral-category">
+              <input type="checkbox" class="form-check-input mt-0" [checked]="includeOther()" (change)="onCategoryCheckboxChange('other', $event)" />
+              <span>{{ t().CAT_OTHER }}</span>
+            </label>
+
+            <span class="bar-divider">|</span>
+
+            <!-- HIDE N/A PRICES TOGGLE -->
+            <label class="category-checkbox-item hide-na-badge" title="Nascondi prodotti senza prezzo o non disponibili (N/A)">
+              <input type="checkbox" class="form-check-input mt-0" [checked]="hideNAPrices()" (change)="onHideNAChange($event)" />
+              <span>{{ t().HIDE_NA }}</span>
+            </label>
+
+            <span class="bar-divider">|</span>
+
+            <!-- SOLO OLD SCHOOL FILTER TOGGLE -->
+            <label class="category-checkbox-item old-school-toggle" title="Mostra solo prodotti ed espansioni Old School">
+              <input type="checkbox" class="form-check-input mt-0" [checked]="onlyOldSchool()" (change)="onOnlyOldSchoolChange($event)" />
+              <span>{{ t().ONLY_OLD_SCHOOL }}</span>
+            </label>
+
+            <span class="bar-divider">|</span>
+
+            <!-- SOLO CARDTRADER ZERO TOGGLE -->
+            <label class="category-checkbox-item ct-zero-toggle" title="Filtra e mostra solo disponibilità e offerte CardTrader Zero">
+              <input type="checkbox" class="form-check-input mt-0" [checked]="onlyCTZero()" (change)="onOnlyCTZeroChange($event)" />
+              <span class="fw-bold" [style.color]="onlyCTZero() ? '#ffc107' : 'inherit'">{{ t().ONLY_CT_ZERO }}</span>
+            </label>
+          </div>
+
+          <!-- CATEGORY SMART THRESHOLDS CONTROL PANEL -->
+          <div class="d-flex align-items-center flex-wrap gap-2 smart-thresholds-panel">
+            <span class="thresholds-title fw-bolder">
+              {{ t().BARGAIN_THRESHOLDS }}
+            </span>
+            
+            <div class="d-flex align-items-center gap-1 threshold-field-group" title="Soglia Prerelease Pack">
+              <span class="threshold-name prerelease">Prerelease:</span>
+              <input
+                type="number"
+                [value]="categoryThresholds()['prerelease']"
+                (input)="onCategoryThresholdChange('prerelease', $event)"
+                class="form-control form-control-sm threshold-input-control prerelease"
+              />
+              <span class="threshold-unit prerelease">€</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-1 threshold-field-group" title="Soglia Play/Draft Box">
+              <span class="threshold-name play-box">Play Box:</span>
+              <input
+                type="number"
+                [value]="categoryThresholds()['play-box']"
+                (input)="onCategoryThresholdChange('play-box', $event)"
+                class="form-control form-control-sm threshold-input-control play-box"
+              />
+              <span class="threshold-unit play-box">€</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-1 threshold-field-group" title="Soglia Collector Box">
+              <span class="threshold-name collector">Collector:</span>
+              <input
+                type="number"
+                [value]="categoryThresholds()['collector-box']"
+                (input)="onCategoryThresholdChange('collector-box', $event)"
+                class="form-control form-control-sm threshold-input-control collector"
+              />
+              <span class="threshold-unit collector">€</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   }
 
@@ -511,6 +521,7 @@
     [langFilter]="langFilter()"
     [condFilter]="condFilter()"
     [intentFilter]="intentFilter()"
+    [onlyCTZeroFilter]="onlyCTZeroFilter()"
     (closed)="handleCloseFilters()"
     (saved)="handleSaveFilters($event)"
   ></app-filter-modal>

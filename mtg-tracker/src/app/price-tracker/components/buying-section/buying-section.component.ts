@@ -140,6 +140,17 @@ export class BuyingSectionComponent implements OnChanges, OnDestroy {
     return this.categoryService.detectCategory(name);
   }
 
+  getCardTraderUrl(item: MtgProduct): string {
+    const rawUrl = item.url?.trim() || `https://www.cardtrader.com/it/cards/${item.id}`;
+    const base = rawUrl.startsWith('http') ? rawUrl : `https://www.cardtrader.com/it/cards/${item.id}`;
+    const separator = base.includes('?') ? '&' : '?';
+    const isSingle = this.detectMtgType(item.nome).key === 'single-card';
+    const ctParam = isSingle
+      ? 'q[term][user.can_sell_via_hub]=true'
+      : 'q[term][user.can_sell_sealed_with_ct_zero]=true&q[term][user.can_sell_via_hub]=true';
+    return `${base}${separator}${ctParam}`;
+  }
+
   getBargainBannerText(item: MtgProduct): string {
     const info = this.detectMtgType(item.nome);
     if (this.langService.currentLang() === 'en') {
@@ -153,6 +164,32 @@ export class BuyingSectionComponent implements OnChanges, OnDestroy {
       return this.suggestionCache.get(item.id)!;
     }
 
+    const isEn = this.langService.currentLang() === 'en';
+
+    // If out of stock on CardTrader, never recommend BUY
+    if (item.stock !== undefined && item.stock !== null && item.stock <= 0) {
+      const suggestion: MarketAdviceSuggestion = {
+        label: isEn ? 'OUT OF STOCK' : 'ESAURITO',
+        explanation: isEn ? 'Currently out of stock on CardTrader (0 active listings).' : 'Prodotto attualmente esaurito su CardTrader (0 offerte disponibili).',
+        icon: 'alert-circle-outline',
+        severity: InsightSeverity.AVOID
+      };
+      this.suggestionCache.set(item.id, suggestion);
+      return suggestion;
+    }
+
+    // If placeholder MSRP without real active stock
+    if (item.ai_reason && item.ai_reason.includes('Listino di riferimento') && (!item.stock || item.stock <= 0)) {
+      const suggestion: MarketAdviceSuggestion = {
+        label: isEn ? 'NO OFFERS' : 'NESSUNA OFFERTA',
+        explanation: isEn ? `Reference MSRP €${(item.msrp || 29.99).toFixed(2)}. No active seller listings on CardTrader.` : `Listino di riferimento stimato €${(item.msrp || 29.99).toFixed(2)}. Nessuna offerta attiva su CardTrader.`,
+        icon: 'time-outline',
+        severity: InsightSeverity.NEUTRAL
+      };
+      this.suggestionCache.set(item.id, suggestion);
+      return suggestion;
+    }
+
     if (item.ai_verdict && item.ai_reason) {
       let severity = InsightSeverity.NEUTRAL;
       const verdictUpper = item.ai_verdict.toUpperCase();
@@ -161,7 +198,7 @@ export class BuyingSectionComponent implements OnChanges, OnDestroy {
       else if (verdictUpper.includes('SOVRAPPREZZO') || verdictUpper.includes('OVERPRICED') || verdictUpper.includes('EXPENSIVE')) severity = InsightSeverity.AVOID;
 
       let displayVerdict = item.ai_verdict;
-      if (this.langService.currentLang() === 'en') {
+      if (isEn) {
         if (verdictUpper.includes('COMPRA')) displayVerdict = 'BUY NOW';
         else if (verdictUpper.includes('ASPETTA')) displayVerdict = 'WAIT';
         else if (verdictUpper.includes('SOVRAPPREZZO')) displayVerdict = 'OVERPRICED';

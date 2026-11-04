@@ -69,6 +69,10 @@ export interface MtgProduct {
   sellerCountry?: string;
   sellerType?: string;
   avgTop5?: number;
+  onlyCTZero?: boolean;
+  prezzoCTZero?: number | null;
+  stockCTZero?: number;
+  isCTZero?: boolean;
 }
 
 export interface MtgSealedProduct extends MtgProduct {

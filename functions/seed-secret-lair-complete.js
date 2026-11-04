@@ -164,7 +164,7 @@ async function runSeed() {
       expansion: 'Secret Lair',
       url: ctUrl,
       immagine: ctImg,
-      prezzoAttuale: ctPrice || msrp,
+      prezzoAttuale: ctPrice,
       msrp: msrp,
       isSealed: true,
       isSecretLair: true,
@@ -174,15 +174,16 @@ async function runSeed() {
       releaseDate: item.releaseDate || '2024-01-01',
       contentsCount: cardNames.length,
       contentsPreview: cardNames.slice(0, 8),
-      ai_verdict: 'COMPRA',
-      ai_reason: `Prezzo MSRP di listino stimato a €${msrp.toFixed(2)}. Prodotto originale sigillato Secret Lair.`,
+      stock: ctPrice ? 1 : 0,
+      ai_verdict: (ctPrice && ctPrice < msrp) ? 'COMPRA' : null,
+      ai_reason: (ctPrice && ctPrice < msrp) ? `Prezzo scontato sotto il listino MSRP di €${msrp.toFixed(2)}.` : null,
       dataInserimento: item.releaseDate ? `${item.releaseDate}T00:00:00.000Z` : new Date().toISOString(),
       dataControllo: new Date().toISOString(),
-      storico: [{
+      storico: ctPrice ? [{
         data: item.releaseDate || new Date().toISOString().split('T')[0],
-        prezzo: ctPrice || msrp,
+        prezzo: ctPrice,
         timestamp: Date.now()
-      }]
+      }] : []
     });
   }
 
@@ -210,7 +211,7 @@ async function runSeed() {
       const category = detectDropCategory(bp.name, null);
       const msrp = calculateDropMSRP(bp.name, category, isFoil);
       const priceCents = bp.min_price_cents || bp.price_cents || 0;
-      const priceEur = priceCents > 0 ? priceCents / 100 : msrp;
+      const priceEur = priceCents > 0 ? priceCents / 100 : null;
 
       mergedProducts.set(docId, {
         id: docId,
@@ -227,15 +228,16 @@ async function runSeed() {
         foil: isFoil,
         dropType: category,
         releaseDate: '2024-01-01',
-        ai_verdict: 'COMPRA',
-        ai_reason: `Listino di riferimento €${msrp.toFixed(2)}.`,
+        stock: priceEur ? 1 : 0,
+        ai_verdict: (priceEur && priceEur < msrp) ? 'COMPRA' : null,
+        ai_reason: (priceEur && priceEur < msrp) ? `Prezzo scontato sotto il listino MSRP di €${msrp.toFixed(2)}.` : null,
         dataInserimento: new Date().toISOString(),
         dataControllo: new Date().toISOString(),
-        storico: [{
+        storico: priceEur ? [{
           data: new Date().toISOString().split('T')[0],
           prezzo: priceEur,
           timestamp: Date.now()
-        }]
+        }] : []
       });
     }
   }

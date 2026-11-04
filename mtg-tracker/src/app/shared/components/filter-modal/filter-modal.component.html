@@ -78,6 +78,24 @@
             <ion-select-option value="Near Mint">Near Mint (NM) or better</ion-select-option>
           </ion-select>
         </div>
+
+        <!-- CARDTRADER ZERO TOGGLE -->
+        <div class="field-item d-flex align-items-center justify-content-between p-2 rounded-2 mt-1" style="background: rgba(255, 193, 7, 0.08); border: 1px solid rgba(255, 193, 7, 0.25);">
+          <div class="d-flex align-items-center gap-2">
+            <span class="fs-5">⚡</span>
+            <div class="d-flex flex-column">
+              <span class="field-label text-warning small fw-bold text-uppercase m-0">Solo CardTrader Zero</span>
+              <span class="text-muted" style="font-size: 0.75rem;">Controlla prezzi e link solo per venditori CT Zero Hub</span>
+            </div>
+          </div>
+          <input
+            type="checkbox"
+            class="form-check-input m-0"
+            style="width: 1.3rem; height: 1.3rem; cursor: pointer;"
+            [checked]="onlyCTZeroFilter()"
+            (change)="onCTZeroToggle($event)"
+          />
+        </div>
       </div>
 
       <!-- FOOTER BUTTONS -->

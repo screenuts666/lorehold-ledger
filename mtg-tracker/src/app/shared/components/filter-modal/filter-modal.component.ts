@@ -42,6 +42,7 @@ export class FilterModalComponent {
   langFilter = model<LangFilterType>('any');
   condFilter = model<CondFilterType>('any');
   intentFilter = model<IntentFilterType>('buy');
+  onlyCTZeroFilter = model<boolean>(false);
 
   closed = output<void>();
   saved = output<FilterModalSaveResult>();
@@ -55,7 +56,8 @@ export class FilterModalComponent {
       foil: this.foilFilter(),
       lang: this.langFilter(),
       cond: this.condFilter(),
-      intent: this.intentFilter()
+      intent: this.intentFilter(),
+      onlyCTZero: this.onlyCTZeroFilter()
     });
   }
 
@@ -81,5 +83,10 @@ export class FilterModalComponent {
     if (event.detail.value) {
       this.condFilter.set(event.detail.value as CondFilterType);
     }
+  }
+
+  onCTZeroToggle(event: Event) {
+    const target = event.target as HTMLInputElement;
+    this.onlyCTZeroFilter.set(target.checked);
   }
 }

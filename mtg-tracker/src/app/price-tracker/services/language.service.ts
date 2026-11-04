@@ -43,6 +43,7 @@ export interface Translations {
   CAT_OTHER: string;
   HIDE_NA: string;
   ONLY_OLD_SCHOOL: string;
+  ONLY_CT_ZERO: string;
   BARGAIN_THRESHOLDS: string;
   PRERELEASE_THRESHOLD: string;
   PLAYBOX_THRESHOLD: string;
@@ -166,6 +167,7 @@ const dictionary: Record<SupportedLanguage, Translations> = {
     CAT_OTHER: '📦 Altro Sigillato',
     HIDE_NA: '🚫 Nascondi N/A',
     ONLY_OLD_SCHOOL: '🏛️ Solo Old School',
+    ONLY_CT_ZERO: '⚡ Solo CT Zero',
     BARGAIN_THRESHOLDS: '🎯 Soglie Occasioni:',
     PRERELEASE_THRESHOLD: 'Prerelease:',
     PLAYBOX_THRESHOLD: 'Play Box:',
@@ -287,6 +289,7 @@ const dictionary: Record<SupportedLanguage, Translations> = {
     CAT_OTHER: '📦 Other Sealed',
     HIDE_NA: '🚫 Hide N/A',
     ONLY_OLD_SCHOOL: '🏛️ Old School Only',
+    ONLY_CT_ZERO: '⚡ Only CT Zero',
     BARGAIN_THRESHOLDS: '🎯 Deal Thresholds:',
     PRERELEASE_THRESHOLD: 'Prerelease:',
     PLAYBOX_THRESHOLD: 'Play Box:',

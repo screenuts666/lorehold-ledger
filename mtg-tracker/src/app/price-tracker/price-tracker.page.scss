@@ -290,16 +290,24 @@
   }
 }
 
-// --- FILTER TOOLBAR CONTAINER ---
+// --- FILTER TOOLBAR SECTION & CONTAINER ---
+.filter-toolbar-section {
+  position: relative;
+  z-index: 20;
+}
+
 .filter-bar-container {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px 12px;
-  background: var(--bg-surface-glass);
-  border-bottom: 1px solid var(--border-glass);
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-radius: 14px;
+  box-shadow: var(--card-shadow);
+  margin-bottom: 16px;
 
-  @media (max-width: 900px) {
+  @media (max-width: 991px) {
     display: none;
 
     &.show-mobile-filters {

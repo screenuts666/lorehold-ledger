@@ -17,6 +17,7 @@ export interface UserFilterState {
   includeOther: boolean;
   hideNAPrices: boolean;
   onlyOldSchool: boolean;
+  onlyCTZero?: boolean;
   searchQuery: string;
   minPrice: number | null;
   maxPrice: number | null;
@@ -35,6 +36,7 @@ export interface FilterModalData {
   lingua?: string;
   condizione?: string;
   sezione?: 'buy' | 'sell';
+  onlyCTZero?: boolean;
 }
 
 export interface FilterModalSaveResult {
@@ -42,6 +44,7 @@ export interface FilterModalSaveResult {
   lang: 'any' | 'it' | 'en';
   cond: 'any' | 'Near Mint';
   intent: 'buy' | 'sell';
+  onlyCTZero?: boolean;
 }
 
 export type TimeWindowFilter = '3months' | '6months' | '1year' | 'all';

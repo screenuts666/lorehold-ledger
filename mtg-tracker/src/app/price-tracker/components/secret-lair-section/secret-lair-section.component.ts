@@ -3,11 +3,11 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { 
-  sparklesOutline, 
-  flameOutline, 
-  cardOutline, 
-  cubeOutline, 
+import {
+  sparklesOutline,
+  flameOutline,
+  cardOutline,
+  cubeOutline,
   pricetagOutline,
   openOutline,
   trashOutline,
@@ -146,9 +146,16 @@ export class SecretLairSectionComponent implements OnDestroy {
       list = list.filter(p => {
         const price = p.prezzoAttuale || 0;
         if (price <= 0) return false;
+        // Exclude empty drops with 0 stock
+        if (p.stock !== undefined && p.stock !== null && p.stock <= 0) return false;
+        // Exclude fake MSRP placeholders
+        if (p.ai_reason && p.ai_reason.toLowerCase().includes('listino di riferimento') && (!p.stock || p.stock <= 0)) return false;
+
         const isDeck = (p.nome || '').toLowerCase().includes('deck') || (p.nome || '').toLowerCase().includes('commander');
         const threshold = isDeck ? 160 : 45;
-        return price <= threshold || (p.ai_verdict && p.ai_verdict.toUpperCase().includes('COMPRA'));
+        const hasRealDiscount = price <= threshold;
+        const hasRealAiCompra = !!(p.ai_verdict && p.ai_verdict.toUpperCase().includes('COMPRA') && (!p.ai_reason || !p.ai_reason.includes('Listino di riferimento')));
+        return hasRealDiscount || hasRealAiCompra;
       });
     }
 
@@ -161,7 +168,12 @@ export class SecretLairSectionComponent implements OnDestroy {
 
     // 5. Filtro Hide N/A (Nascondi N/A)
     if (this.hideNAPrices()) {
-      list = list.filter(p => p.prezzoAttuale !== null && p.prezzoAttuale !== undefined && p.prezzoAttuale > 0);
+      list = list.filter(p =>
+        p.prezzoAttuale !== null &&
+        p.prezzoAttuale !== undefined &&
+        p.prezzoAttuale > 0 &&
+        (p.stock === undefined || p.stock === null || p.stock > 0)
+      );
     }
 
     // 6. Ordinamento
@@ -380,7 +392,11 @@ export class SecretLairSectionComponent implements OnDestroy {
   }
 
   getCardTraderUrl(item: MtgProduct): string {
-    return item.url || 'https://www.cardtrader.com';
+    const rawUrl = item.url?.trim() || (item.id ? `https://www.cardtrader.com/it/cards/${item.id}` : 'https://www.cardtrader.com');
+    if (rawUrl === 'https://www.cardtrader.com') return rawUrl;
+    const base = rawUrl.startsWith('http') ? rawUrl : `https://www.cardtrader.com/it/cards/${item.id}`;
+    const separator = base.includes('?') ? '&' : '?';
+    return `${base}${separator}q[term][user.can_sell_sealed_with_ct_zero]=true&q[term][user.can_sell_via_hub]=true`;
   }
 
   getCategoryBadge(item: MtgProduct): { label: string; icon: string; styleClass: string } {

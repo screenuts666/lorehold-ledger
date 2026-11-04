@@ -3,9 +3,9 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { addIcons } from 'ionicons';
-import { 
-  refresh, appsOutline, listOutline, cartOutline, cashOutline, gridOutline, 
-  searchOutline, closeOutline, settingsOutline, optionsOutline, funnelOutline, 
+import {
+  refresh, appsOutline, listOutline, cartOutline, cashOutline, gridOutline,
+  searchOutline, closeOutline, settingsOutline, optionsOutline, funnelOutline,
   sparklesOutline, arrowBackOutline, chevronDownOutline, chevronUpOutline,
   sunnyOutline, moonOutline
 } from 'ionicons/icons';
@@ -69,7 +69,7 @@ import { formatItalianDate } from '../utils/date.utils';
 export class PriceTrackerPage implements OnInit {
   activeSection = signal<ActiveSectionType>('expansions-hub');
   selectedExpansionForDetail = signal<string>('');
-  
+
   products = signal<MtgProduct[]>([]);
   loading = signal<boolean>(false);
   viewMode = signal<ViewModeType>('grid');
@@ -84,6 +84,7 @@ export class PriceTrackerPage implements OnInit {
   langFilter = signal<LangFilterType>('any');
   condFilter = signal<CondFilterType>('any');
   intentFilter = signal<IntentFilterType>('buy');
+  onlyCTZeroFilter = signal<boolean>(false);
 
   selectedExpansionFilter = signal<string>('all');
   selectedTypeFilter = signal<string>('all');
@@ -102,6 +103,7 @@ export class PriceTrackerPage implements OnInit {
   includeOther = signal<boolean>(true);
   hideNAPrices = signal<boolean>(true);
   onlyOldSchool = signal<boolean>(false);
+  onlyCTZero = signal<boolean>(false);
   minPriceFilter = signal<number | null>(null);
   maxPriceFilter = signal<number | null>(null);
   showMobileFilters = signal<boolean>(false);
@@ -126,7 +128,9 @@ export class PriceTrackerPage implements OnInit {
     if (this._cachedExpansions().length > 0) return this._cachedExpansions();
     const sets = new Set<string>();
     this.products().forEach(p => {
-      if (p.expansion) sets.add(p.expansion);
+      if (p.expansion && !p.isSecretLair && p.expansion.toLowerCase() !== 'secret lair') {
+        sets.add(p.expansion);
+      }
     });
     return Array.from(sets).sort();
   });
@@ -186,8 +190,16 @@ export class PriceTrackerPage implements OnInit {
     const maxP = this.maxPriceFilter();
 
     let list = sorted.filter(p => {
+      // Exclude Secret Lair drops (they belong exclusively in the Secret Lair tab!)
+      if (p.isSecretLair || (p.expansion || '').toLowerCase() === 'secret lair' || (p.nome || '').toLowerCase().includes('secret lair drop')) {
+        return false;
+      }
+
       const typeInfo = this.detectMtgType(p.nome);
       const k = typeInfo.key;
+
+      // Exclude single cards (sealed products only!)
+      if (k === MtgProductCategoryKey.SINGLE_CARD) return false;
 
       if (k === MtgProductCategoryKey.COLLECTOR_BOX && !this.includeCollectorBoxes()) return false;
       if (k === MtgProductCategoryKey.PLAY_BOX && !this.includePlayBoxes()) return false;
@@ -201,6 +213,14 @@ export class PriceTrackerPage implements OnInit {
 
       // Old School Only Filter
       if (this.onlyOldSchool() && !p.isOldSchool) return false;
+
+      // CT Zero Only Filter (filtra solo prodotti che hanno disponibilità o compatibilità CT Zero)
+      if (this.onlyCTZero()) {
+        const hasCTZero = p.stockCTZero !== undefined && p.stockCTZero !== null 
+          ? p.stockCTZero > 0 
+          : (p.isCTZero === true || p.onlyCTZero === true);
+        if (!hasCTZero) return false;
+      }
 
       // Search Query Filter
       if (q) {
@@ -233,7 +253,12 @@ export class PriceTrackerPage implements OnInit {
       list = list.filter(p => p.ai_verdict && p.ai_verdict.toLowerCase().includes(verdictFilter.toLowerCase()));
     }
     if (this.hideNAPrices()) {
-      list = list.filter(p => p.prezzoAttuale !== null && p.prezzoAttuale !== undefined && p.prezzoAttuale > 0);
+      list = list.filter(p =>
+        p.prezzoAttuale !== null &&
+        p.prezzoAttuale !== undefined &&
+        p.prezzoAttuale > 0 &&
+        (p.stock === undefined || p.stock === null || p.stock > 0)
+      );
     }
     return list;
   });
@@ -243,12 +268,25 @@ export class PriceTrackerPage implements OnInit {
       const price = p.prezzoAttuale;
       if (!price || price <= 0) return false;
 
-      // 1. AI Gemini COMPRA Recommendation
+      // 1. MUST NOT be a "scatola vuota" (empty box / out of stock / 0 listings)
+      if (p.stock !== undefined && p.stock !== null && p.stock <= 0) return false;
+
+      // 2. MUST NOT be Secret Lair (they have their own section and own deals)
+      if (p.isSecretLair || (p.expansion || '').toLowerCase() === 'secret lair' || (p.nome || '').toLowerCase().includes('secret lair drop')) {
+        return false;
+      }
+
+      // 3. MUST NOT be fake/placeholder MSRP price with no offers
+      if (p.ai_reason && p.ai_reason.toLowerCase().includes('listino di riferimento') && (!p.stock || p.stock <= 0)) {
+        return false;
+      }
+
+      // 4. AI Gemini COMPRA Recommendation (must have real price and not out of stock)
       if (p.ai_verdict && p.ai_verdict.toUpperCase().includes('COMPRA')) {
         return true;
       }
 
-      // 2. Below category threshold
+      // 5. Below category threshold
       const catInfo = this.detectMtgType(p.nome);
       const threshold = this.categoryService.categoryThresholds[catInfo.key] || catInfo.defaultThreshold;
       return price <= threshold;
@@ -275,9 +313,9 @@ export class PriceTrackerPage implements OnInit {
   });
 
   constructor() {
-    addIcons({ 
-      refresh, appsOutline, listOutline, cartOutline, cashOutline, gridOutline, 
-      searchOutline, closeOutline, settingsOutline, optionsOutline, funnelOutline, 
+    addIcons({
+      refresh, appsOutline, listOutline, cartOutline, cashOutline, gridOutline,
+      searchOutline, closeOutline, settingsOutline, optionsOutline, funnelOutline,
       sparklesOutline, arrowBackOutline, chevronDownOutline, chevronUpOutline,
       sunnyOutline, moonOutline
     });
@@ -366,8 +404,9 @@ export class PriceTrackerPage implements OnInit {
         this.products.set(prodList);
         this.deduplicatePriceHistory();
         this.purgeFoundations();
+        this.cleanupEmptySecretLairs();
         // Update and persist select options cache
-        const exps = Array.from(new Set(this.products().filter(p => p.expansion).map(p => p.expansion!))).sort();
+        const exps = Array.from(new Set(this.products().filter(p => p.expansion && !p.isSecretLair && p.expansion.toLowerCase() !== 'secret lair').map(p => p.expansion!))).sort();
         const typs = Array.from(new Set(this.products().map(p => this.detectMtgType(p.nome).nameType))).sort();
         this._cachedExpansions.set(exps);
         this._cachedTypes.set(typs);
@@ -390,6 +429,33 @@ export class PriceTrackerPage implements OnInit {
       if (name.includes('foundations') || exp.includes('foundations')) {
         const docRef = doc(this.firestore, 'products', p.id);
         deleteDoc(docRef).catch(err => console.error('Error purging Foundations:', err));
+      }
+    });
+  }
+
+  cleanupEmptySecretLairs() {
+    this.products().forEach(p => {
+      const isSL = p.isSecretLair || (p.expansion || '').toLowerCase() === 'secret lair' || (p.nome || '').toLowerCase().includes('secret lair drop');
+      if (isSL) {
+        const isFakeReason = p.ai_reason && p.ai_reason.includes('Listino di riferimento');
+        const hasNoStock = p.stock === undefined || p.stock === null || p.stock <= 0;
+        const hasNoRealPrice = !p.min_price_cents || p.min_price_cents <= 0;
+
+        if (isFakeReason && (hasNoStock || hasNoRealPrice)) {
+          p.ai_verdict = undefined;
+          p.ai_reason = undefined;
+          if (hasNoStock && hasNoRealPrice) {
+            p.prezzoAttuale = null;
+            p.stock = 0;
+          }
+          const docRef = doc(this.firestore, 'products', p.id);
+          setDoc(docRef, {
+            ai_verdict: null,
+            ai_reason: null,
+            stock: 0,
+            prezzoAttuale: (p.min_price_cents && p.min_price_cents > 0) ? p.min_price_cents / 100 : null
+          }, { merge: true }).catch(() => { });
+        }
       }
     });
   }
@@ -422,12 +488,14 @@ export class PriceTrackerPage implements OnInit {
       foil: product.foil,
       lingua: product.lingua,
       condizione: product.condizione,
-      sezione: product.sezione
+      sezione: product.sezione,
+      onlyCTZero: product.onlyCTZero
     });
     this.foilFilter.set(product.foil === true ? 'foil' : product.foil === false ? 'normal' : 'any');
     this.langFilter.set((product.lingua as LangFilterType) || 'any');
     this.condFilter.set((product.condizione as CondFilterType) || 'any');
     this.intentFilter.set(product.sezione || 'buy');
+    this.onlyCTZeroFilter.set(product.onlyCTZero === true);
     this.showFilterModal.set(true);
   }
 
@@ -438,6 +506,7 @@ export class PriceTrackerPage implements OnInit {
     const foilVal = event.foil === 'foil' ? true : (event.foil === 'normal' ? false : null);
     const langVal = event.lang === 'any' ? null : event.lang;
     const condVal = event.cond === 'any' ? null : event.cond;
+    const onlyCTZeroVal = event.onlyCTZero === true;
 
     if (sel.isNew) {
       const newProduct: MtgProduct = {
@@ -451,6 +520,7 @@ export class PriceTrackerPage implements OnInit {
         foil: foilVal,
         lingua: langVal || undefined,
         condizione: condVal || undefined,
+        onlyCTZero: onlyCTZeroVal,
         releaseDate: undefined
       };
 
@@ -469,7 +539,8 @@ export class PriceTrackerPage implements OnInit {
         foil: foilVal,
         lingua: langVal || undefined,
         condizione: condVal || undefined,
-        sezione: event.intent
+        sezione: event.intent,
+        onlyCTZero: onlyCTZeroVal
       };
 
       const docRef = doc(this.firestore, 'products', sel.id);
@@ -536,7 +607,8 @@ export class PriceTrackerPage implements OnInit {
 
       if (!existingProduct) {
         this.loading.set(true);
-        this.http.get<PriceApiResponse>(`${environment.apiBaseUrl}/prezzo/${id}`).subscribe({
+        const zeroParam = this.onlyCTZero() ? '?zero=true' : '';
+        this.http.get<PriceApiResponse>(`${environment.apiBaseUrl}/prezzo/${id}${zeroParam}`).subscribe({
           next: (res) => {
             const cleanUrl = rawUrl.split('?')[0];
             const cleanName = cleanUrl.split('/').pop()?.replace(/-/g, ' ') || 'New Card';
@@ -550,6 +622,10 @@ export class PriceTrackerPage implements OnInit {
               id: id,
               nome: cleanName,
               prezzoAttuale: res.prezzo || null,
+              prezzoCTZero: res.prezzoCTZero || null,
+              stockCTZero: res.stockCTZero || 0,
+              isCTZero: res.isCTZero || false,
+              onlyCTZero: this.onlyCTZero(),
               storico: initialHistorical,
               url: cleanUrl,
               sezione: intento,
@@ -597,6 +673,7 @@ export class PriceTrackerPage implements OnInit {
       if (product.foil === false) params.push('foil=false');
       if (product.lingua) params.push(`lang=${product.lingua}`);
       if (product.condizione) params.push(`cond=${encodeURIComponent(product.condizione)}`);
+      if (product.onlyCTZero || this.onlyCTZero()) params.push('zero=true');
       const queryStr = params.length > 0 ? '?' + params.join('&') : '';
 
       this.http
@@ -622,6 +699,9 @@ export class PriceTrackerPage implements OnInit {
                 });
               }
             }
+            if (res['prezzoCTZero'] !== undefined) updatedProduct.prezzoCTZero = res['prezzoCTZero'] as number | null;
+            if (res['stockCTZero'] !== undefined) updatedProduct.stockCTZero = res['stockCTZero'] as number;
+            if (res['isCTZero'] !== undefined) updatedProduct.isCTZero = res['isCTZero'] as boolean;
 
             const docRef = doc(this.firestore, 'products', product.id);
             setDoc(docRef, updatedProduct, { merge: true })
@@ -651,8 +731,9 @@ export class PriceTrackerPage implements OnInit {
       this.products.set(list);
       this.deduplicatePriceHistory();
       this.purgeFoundations();
+      this.cleanupEmptySecretLairs();
 
-      const exps = Array.from(new Set(this.products().filter(p => p.expansion).map(p => p.expansion!))).sort();
+      const exps = Array.from(new Set(this.products().filter(p => p.expansion && !p.isSecretLair && p.expansion.toLowerCase() !== 'secret lair').map(p => p.expansion!))).sort();
       const typs = Array.from(new Set(this.products().map(p => this.detectMtgType(p.nome).nameType))).sort();
       this._cachedExpansions.set(exps);
       this._cachedTypes.set(typs);
@@ -903,6 +984,11 @@ export class PriceTrackerPage implements OnInit {
   onOnlyOldSchoolChange(event: Event) {
     const target = event.target as HTMLInputElement;
     this.onlyOldSchool.set(target?.checked ?? false);
+  }
+
+  onOnlyCTZeroChange(event: Event) {
+    const target = event.target as HTMLInputElement;
+    this.onlyCTZero.set(target?.checked ?? false);
   }
 
   onCategoryThresholdChange(key: string, event: Event) {

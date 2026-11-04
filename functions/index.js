@@ -130,8 +130,9 @@ app.get("/prezzo/:id", async (req, res) => {
   const foilFilter = req.query.foil === "true" ? true : req.query.foil === "false" ? false : null;
   const langFilter = req.query.lang ? req.query.lang.toLowerCase() : null;
   const condFilter = req.query.cond ? req.query.cond.toLowerCase() : null;
+  const zeroFilter = req.query.zero === "true" || req.query.ctzero === "true";
 
-  console.log(`Cerco nel marketplace l'ID: ${idProdotto} con filtri - foil: ${foilFilter}, lang: ${langFilter}, cond: ${condFilter}`);
+  console.log(`Cerco nel marketplace l'ID: ${idProdotto} con filtri - foil: ${foilFilter}, lang: ${langFilter}, cond: ${condFilter}, zero: ${zeroFilter}`);
 
   try {
     const headers = {
@@ -252,10 +253,39 @@ app.get("/prezzo/:id", async (req, res) => {
         );
       }
 
+      // Rileva e calcola metriche CardTrader Zero (CT Zero Hub)
+      const isCTZeroOffer = (item) => {
+        if (!item) return false;
+        if (item.one_day_ready_uid) return true;
+        if (!item.user) return false;
+        if (!item.user.can_sell_via_hub) return false;
+        if (item.user.can_sell_sealed_with_ct_zero === false) return false;
+        return true;
+      };
+
+      const offerteCTZero = offerteFiltrate.filter(isCTZeroOffer);
+      let prezzoCTZero = null;
+      let stockCTZero = 0;
+      if (offerteCTZero.length > 0) {
+        const sortedZero = offerteCTZero.slice().sort((a, b) => {
+          const valA = a.price ? a.price.cents : a.price_cents;
+          const valB = b.price ? b.price.cents : b.price_cents;
+          return valA - valB;
+        });
+        prezzoCTZero = (sortedZero[0].price ? sortedZero[0].price.cents : sortedZero[0].price_cents) / 100;
+        stockCTZero = offerteCTZero.reduce((acc, item) => acc + (item.quantity || 1), 0);
+      }
+
+      // Se richiesto il filtro zero=true, isola esclusivamente le offerte CT Zero
+      if (zeroFilter) {
+        offerteFiltrate = offerteCTZero;
+      }
+
       let totalStock = 0;
       let sellerCountry = null;
       let sellerType = null;
       let avgTop5 = null;
+      let isMinCTZero = false;
 
       if (offerteFiltrate.length > 0) {
         const offerteCoordinate = offerteFiltrate.sort((a, b) => {
@@ -270,6 +300,7 @@ app.get("/prezzo/:id", async (req, res) => {
         
         sellerCountry = min.user ? min.user.country_code : null;
         sellerType = min.user ? min.user.user_type : null;
+        isMinCTZero = isCTZeroOffer(min);
         
         const top5 = offerteCoordinate.slice(0, 5);
         const sumTop5 = top5.reduce((acc, item) => {
@@ -281,6 +312,9 @@ app.get("/prezzo/:id", async (req, res) => {
 
       return res.json({
         prezzo: prezzoPiuBasso,
+        prezzoCTZero: prezzoCTZero,
+        stockCTZero: stockCTZero,
+        isCTZero: isMinCTZero,
         immagine: immagineUrl,
         nome: nomeBlueprint,
         espansione: expansionName,
@@ -484,6 +518,33 @@ exports.updatePricesScheduler = onSchedule({
               }
             });
 
+            // Rileva e calcola metriche CardTrader Zero
+            const isCTZeroOffer = (item) => {
+              if (!item) return false;
+              if (item.one_day_ready_uid) return true;
+              if (!item.user) return false;
+              if (!item.user.can_sell_via_hub) return false;
+              if (item.user.can_sell_sealed_with_ct_zero === false) return false;
+              return true;
+            };
+
+            const offerteCTZero = offerteFiltrate.filter(isCTZeroOffer);
+            let prezzoCTZero = null;
+            let stockCTZero = 0;
+            if (offerteCTZero.length > 0) {
+              const sortedZero = offerteCTZero.slice().sort((a, b) => {
+                const valA = a.price ? a.price.cents : a.price_cents;
+                const valB = b.price ? b.price.cents : b.price_cents;
+                return valA - valB;
+              });
+              prezzoCTZero = (sortedZero[0].price ? sortedZero[0].price.cents : sortedZero[0].price_cents) / 100;
+              stockCTZero = offerteCTZero.reduce((acc, item) => acc + (item.quantity || 1), 0);
+            }
+
+            if (prodotto.onlyCTZero) {
+              offerteFiltrate = offerteCTZero;
+            }
+
             if (offerteFiltrate.length > 0) {
               offerteFiltrate.sort((a, b) => {
                 const valA = a.price ? a.price.cents : a.price_cents;
@@ -495,6 +556,9 @@ exports.updatePricesScheduler = onSchedule({
               const prezzoPiuBasso = (min.price ? min.price.cents : min.price_cents) / 100;
               
               updateData.prezzoAttuale = prezzoPiuBasso;
+              updateData.prezzoCTZero = prezzoCTZero;
+              updateData.stockCTZero = stockCTZero;
+              updateData.isCTZero = min ? isCTZeroOffer(min) : false;
               updateData.stock = offerteFiltrate.reduce((acc, item) => acc + (item.quantity || 1), 0);
               updateData.sellerCountry = min.user ? min.user.country_code : null;
               updateData.sellerType = min.user ? min.user.user_type : null;

@@ -15,6 +15,9 @@ export interface PriceApiResponse {
   prezzo?: number;
   current_price?: number;
   message?: string;
+  prezzoCTZero?: number | null;
+  stockCTZero?: number;
+  isCTZero?: boolean;
   [key: string]: unknown;
 }
 

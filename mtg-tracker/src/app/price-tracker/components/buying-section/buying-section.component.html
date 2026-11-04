@@ -33,11 +33,11 @@
               <div class="d-flex align-items-start gap-3 w-100 card-header-flex">
                 <!-- INTERACTIVE THUMBNAIL -->
                 <a
-                  [href]="item.url || 'https://www.cardtrader.com/it/cards/' + item.id"
+                  [href]="getCardTraderUrl(item)"
                   target="_blank"
                   (click)="$event.stopPropagation();"
                   class="thumbnail-wrapper d-flex align-items-center justify-content-center flex-shrink-0"
-                  title="Clicca per aprire su CardTrader ↗"
+                  title="Clicca per aprire su CardTrader (CT-Zero) ↗"
                 >
                   @if (item.immagine) {
                     <img
@@ -62,7 +62,7 @@
                       <button class="action-btn-icon btn-funnel" (click)="editFilters(item)" title="Filtri Specifici">
                         <ion-icon name="funnel-outline"></ion-icon>
                       </button>
-                      <a [href]="item.url || 'https://www.cardtrader.com/it/cards/' + item.id" target="_blank" class="action-btn-icon btn-open" title="Apri CardTrader">
+                      <a [href]="getCardTraderUrl(item)" target="_blank" class="action-btn-icon btn-open" title="Apri su CardTrader (CT-Zero)">
                         <ion-icon name="open-outline"></ion-icon>
                       </a>
                       <button class="action-btn-icon btn-trash" (click)="remove(item.id)" title="Rimuovi">
@@ -91,8 +91,11 @@
                   </h3>
 
                   <!-- ACTIVE FILTERS BADGES -->
-                  @if (item.foil !== null || item.lingua || item.condizione) {
+                  @if (item.foil !== null || item.lingua || item.condizione || item.onlyCTZero || item.isCTZero) {
                     <div class="d-flex align-items-center flex-wrap gap-1 mb-2 filter-tags-row">
+                      @if (item.onlyCTZero || item.isCTZero) {
+                        <span class="badge-cond" style="background: rgba(255, 193, 7, 0.2); color: #ffc107; border: 1px solid rgba(255, 193, 7, 0.4);">⚡ CT-ZERO</span>
+                      }
                       @if (item.foil === true) {
                         <span class="badge-foil">Foil</span>
                       }
@@ -123,7 +126,7 @@
               </div>
 
               <!-- DYNAMIC SMART BARGAIN PULSE BANNER -->
-              @if (item.prezzoAttuale && item.prezzoAttuale > 0 && item.prezzoAttuale <= detectMtgType(item.nome).defaultThreshold) {
+              @if (item.prezzoAttuale && item.prezzoAttuale > 0 && item.prezzoAttuale <= detectMtgType(item.nome).defaultThreshold && (item.stock === undefined || item.stock === null || item.stock > 0)) {
                 <div class="d-flex align-items-center gap-2 mt-2 bargain-banner">
                   <span class="banner-icon">🎯</span>
                   <span class="banner-text fw-bold">
@@ -164,6 +167,18 @@
                   <!-- CARDTRADER MARKET INSIGHTS -->
                   @if (item.stock !== undefined || item.sellerCountry || item.avgTop5) {
                     <div class="d-flex flex-column gap-2 pt-2 mt-2 market-metrics-list">
+                      @if (item.stockCTZero !== undefined && item.stockCTZero !== null) {
+                        <div class="d-flex align-items-center justify-content-between market-metric-pill" style="border-color: rgba(255, 193, 7, 0.4);">
+                          <span class="metric-label text-warning">Stock CT-Zero</span>
+                          <span class="metric-value fw-bold text-warning">⚡ {{ item.stockCTZero }} {{ langService.t().UNITS }}</span>
+                        </div>
+                      }
+                      @if (item.prezzoCTZero) {
+                        <div class="d-flex align-items-center justify-content-between market-metric-pill" style="border-color: rgba(255, 193, 7, 0.4);">
+                          <span class="metric-label text-warning">Prezzo CT-Zero</span>
+                          <span class="metric-value fw-bold text-warning">⚡ €{{ item.prezzoCTZero | number:'1.2-2' }}</span>
+                        </div>
+                      }
                       @if (item.stock !== undefined) {
                         <div class="d-flex align-items-center justify-content-between market-metric-pill">
                           <span class="metric-label">{{ langService.t().MARKET_STOCK }}</span>
@@ -306,11 +321,9 @@
                       <ion-icon name="funnel-outline"></ion-icon>
                     </button>
                     <!-- OPEN LINK -->
-                    @if (item.url) {
-                      <a [href]="item.url" target="_blank" class="action-btn-icon btn-open" title="Open Link">
-                        <ion-icon name="open-outline"></ion-icon>
-                      </a>
-                    }
+                    <a [href]="getCardTraderUrl(item)" target="_blank" class="action-btn-icon btn-open" title="Apri su CardTrader (CT-Zero)">
+                      <ion-icon name="open-outline"></ion-icon>
+                    </a>
                     <!-- REMOVE -->
                     <button class="action-btn-icon btn-trash" (click)="remove(item.id)" title="Remove">
                       <ion-icon name="trash"></ion-icon>

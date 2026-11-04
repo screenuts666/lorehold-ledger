@@ -113,7 +113,7 @@
                       <ion-button fill="clear" color="secondary" size="small" (click)="editFilters(item); $event.stopPropagation();" class="micro-action-btn" title="Edit Filters">
                         <ion-icon slot="icon-only" name="funnel-outline"></ion-icon>
                       </ion-button>
-                      <ion-button fill="clear" color="primary" size="small" [href]="item.url" target="_blank" (click)="$event.stopPropagation();" class="micro-action-btn">
+                      <ion-button fill="clear" color="primary" size="small" [href]="getCardTraderUrl(item)" target="_blank" (click)="$event.stopPropagation();" class="micro-action-btn" title="Apri su CardTrader (CT-Zero)">
                         <ion-icon slot="icon-only" name="open-outline"></ion-icon>
                       </ion-button>
                       <ion-button fill="clear" color="danger" size="small" (click)="remove(item.id); $event.stopPropagation();" class="micro-action-btn">
@@ -345,18 +345,17 @@
                       <ion-icon slot="icon-only" name="funnel-outline" class="fs-6"></ion-icon>
                     </ion-button>
                     <!-- OPEN LINK -->
-                    @if (item.url) {
-                      <ion-button
-                        fill="clear"
-                        color="primary"
-                        size="small"
-                        [href]="item.url"
-                        target="_blank"
-                        class="micro-action-btn"
-                      >
-                        <ion-icon slot="icon-only" name="open-outline" class="fs-6"></ion-icon>
-                      </ion-button>
-                    }
+                    <ion-button
+                      fill="clear"
+                      color="primary"
+                      size="small"
+                      [href]="getCardTraderUrl(item)"
+                      target="_blank"
+                      class="micro-action-btn"
+                      title="Apri su CardTrader (CT-Zero)"
+                    >
+                      <ion-icon slot="icon-only" name="open-outline" class="fs-6"></ion-icon>
+                    </ion-button>
                     <!-- REMOVE -->
                     <ion-button
                       fill="clear"

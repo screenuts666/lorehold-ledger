@@ -194,6 +194,17 @@ export class SellingSectionComponent implements OnDestroy {
     return this.categoryService.detectCategory(name);
   }
 
+  getCardTraderUrl(item: MtgProduct): string {
+    const rawUrl = item.url?.trim() || `https://www.cardtrader.com/it/cards/${item.id}`;
+    const base = rawUrl.startsWith('http') ? rawUrl : `https://www.cardtrader.com/it/cards/${item.id}`;
+    const separator = base.includes('?') ? '&' : '?';
+    const isSingle = this.detectMtgType(item.nome).key === 'single-card';
+    const ctParam = isSingle
+      ? 'q[term][user.can_sell_via_hub]=true'
+      : 'q[term][user.can_sell_sealed_with_ct_zero]=true&q[term][user.can_sell_via_hub]=true';
+    return `${base}${separator}${ctParam}`;
+  }
+
   getSuggestion(item: MtgProduct): MarketAdviceSuggestion {
     const isEn = this.langService.currentLang() === 'en';
 
